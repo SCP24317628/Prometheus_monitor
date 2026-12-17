@@ -41,9 +41,10 @@ def mean_latency(metric: str) -> str:
 INFERENCE = {
     "running": 'max by (node, role) (sglang:num_running_reqs{role="prefill"}) or '
                'sum by (node, role) (sglang:num_running_reqs{role!="prefill"})',
-    "queue": "max by (node, role) (sglang:num_queue_reqs)",
-    "throughput": "sum by (node, role) (sglang:gen_throughput) or "
-                  "sum by (node, role) (rate(sglang:generation_tokens_total[1m]))",
+    "queue": 'max by (node, role) (sglang:num_queue_reqs{role="prefill"}) or '
+             'sum by (node, role) (sglang:num_queue_reqs{role!="prefill"})',
+    "throughput": 'sum by (node, role) (sum by (node, role, instance) (sglang:gen_throughput) '
+                  'or sum by (node, role, instance) (rate(sglang:generation_tokens_total[1m])))',
     "ttft": mean_latency("time_to_first_token"),
     "tpot": mean_latency("inter_token_latency"),
     "e2e": mean_latency("e2e_request_latency"),
@@ -52,7 +53,7 @@ EXPRESSIONS = {
     "cpu": '1 - avg by (node, instance) (rate(node_cpu_seconds_total{mode="idle"}[1m]))',
     "ram": '1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes',
     "up": 'up{job!="prometheus"}',
-    "collect": '{__name__=~"(musa|nvidia_smi)_exporter_scrape_success"}',
+    "collect": '{__name__=~"(musa_exporter|nvidia_smi_exporter|musa_dcgm)_scrape_success"}',
     **{key: ('{__name__=~"(musa|nvidia)_gpu_' + suffix + '"} '
              'or on (node, device) accelerator_gpu_' + suffix)
        for key, suffix in GPU_FIELDS.items()},
@@ -131,8 +132,15 @@ class Node:
 
 def group_samples(samples: list[dict]) -> dict[str, Node]:
     nodes = defaultdict(Node)
+    identities = {}
     for sample in samples:
         labels = sample["metric"]
+        if labels.get("tui_metric") in GPU_FIELDS and labels.get("uuid"):
+            identities[(labels.get("node") or labels.get("instance", "unknown"), labels.get("device", "?"))] = labels
+    for sample in samples:
+        labels = dict(sample["metric"])
+        if labels.get("tui_metric") in GPU_FIELDS and not labels.get("uuid"):
+            labels.update({k: v for k, v in identities.get((labels.get("node") or labels.get("instance", "unknown"), labels.get("device", "?")), {}).items() if k in ("uuid", "name", "modelName")})
         name, group, metric = series_key(labels)
         value = float(sample["value"][1])
         if not math.isfinite(value):
@@ -161,8 +169,16 @@ class History:
 
     def update(self, samples: list[dict], now: int):
         cutoff = now - max(WINDOWS.values())
+        identities = {}
         for sample in samples:
-            key = series_key(sample["metric"])
+            labels = sample["metric"]
+            if labels.get("tui_metric") in GPU_FIELDS and labels.get("uuid"):
+                identities[(labels.get("node") or labels.get("instance", "unknown"), labels.get("device", "?"))] = labels
+        for sample in samples:
+            labels = dict(sample["metric"])
+            if labels.get("tui_metric") in GPU_FIELDS and not labels.get("uuid"):
+                labels.update({k: v for k, v in identities.get((labels.get("node") or labels.get("instance", "unknown"), labels.get("device", "?")), {}).items() if k in ("uuid", "name", "modelName")})
+            key = series_key(labels)
             if key[2] not in CHARTS:
                 continue
             for stamp, raw in sample["values"] if "values" in sample else [sample["value"]]:

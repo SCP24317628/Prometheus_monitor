@@ -8,6 +8,7 @@ import re
 import socket
 from time import monotonic
 import urllib.request
+import http.client
 
 from .metrics import EXCLUDED_INTERFACES, GPU_FIELDS, NETWORK_COUNTERS
 
@@ -38,7 +39,7 @@ def scrape(port: int) -> str | None:
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open(f"http://127.0.0.1:{port}/metrics", timeout=2) as response:
             return response.read().decode("utf-8")
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         return None
 
 
@@ -69,7 +70,7 @@ class LocalExporters:
             for name, labels, value in parse_metrics(text or ""):
                 if name in GPU_METRICS:
                     add(GPU_METRICS[name], value, **{key: labels[key] for key in ("device", "uuid", "name") if key in labels})
-                elif name in ("musa_exporter_scrape_success", "nvidia_smi_exporter_scrape_success"):
+                elif name in ("musa_exporter_scrape_success", "nvidia_smi_exporter_scrape_success", "musa_dcgm_scrape_success"):
                     add("collect", value)
                 elif job == "node" and name == "node_cpu_seconds_total" and "cpu" in labels and "mode" in labels:
                     cpu.setdefault(labels["cpu"], {})[labels["mode"]] = value
