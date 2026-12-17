@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dashboard-tui"
+description = "Terminal dashboard for hardware, network traffic and SGLang metrics"
+requires-python = ">=3.10"
+dynamic = ["version"]
+
+[project.optional-dependencies]
+prometheus = ["PyYAML>=6.0,<7"]
+
+[project.scripts]
+dashboard-tui = "dashboard_tui.app:main"
+
+[tool.setuptools]
+packages = ["dashboard_tui"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {file = "VERSION"}

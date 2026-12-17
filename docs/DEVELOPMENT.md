@@ -2,6 +2,16 @@
 
 本文面向产品开发者和发布人员，不面向最终使用者。
 
+## 构建终端仪表盘 wheel
+
+在项目根目录使用 Python 3.10 或更高版本执行：
+
+```bash
+python3 -m pip wheel --no-deps --wheel-dir dist .
+```
+
+构建配置见 [pyproject.toml](../pyproject.toml)。版本号来自 [VERSION](../VERSION)，输出为 `dist/dashboard_tui-<版本号>-py3-none-any.whl`。包中仅包含 `dashboard_tui` 模块和安装元数据，配置文件需单独提供。安装后可在项目目录之外运行 `dashboard-tui --demo` 验证，详见 [README](../README.md#安装-wheel)。
+
 ## 构建镜像
 
 ```bash
