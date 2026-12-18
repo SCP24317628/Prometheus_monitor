@@ -1,0 +1,66 @@
+schema_version: 1
+platform:
+  cluster: musa-72-80
+  environment: production
+  public_host: 192.168.5.216
+  grafana_port: 3000
+  prometheus_port: 9090
+  scrape_interval: 5s
+  evaluation_interval: 15s
+  retention: 7d
+nodes:
+  - name: musa-72
+    address: 10.121.31.72
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+  - name: musa-73
+    address: 10.121.31.73
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+  - name: musa-74
+    address: 10.121.31.74
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+  - name: musa-75
+    address: 10.121.31.75
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+  - name: musa-76
+    address: 10.121.31.76
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+  - name: musa-77
+    address: 10.121.31.77
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+  - name: musa-78
+    address: 10.121.31.78
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+  - name: musa-79
+    address: 10.121.31.79
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+  - name: musa-80
+    address: 10.121.31.80
+    accelerator_vendor: musa
+    plugins:
+      node: {enabled: true, metrics_group: performance, port: 9100}
+      musa: {enabled: true, metrics_group: performance, port: 9500}
+services: []
